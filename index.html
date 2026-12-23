@@ -31,13 +31,63 @@
 </head>
 <body>
 <div id="wrapper">
-  <iframe
-    id="player"
-    src="https://www.youtube.com/embed/M_ZUNdqx9-o?autoplay=1&controls=0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&loop=1&playlist=M_ZUNdqx9-o&mute=0&cc_load_policy=0"
-    allow="autoplay; encrypted-media"
-    allowfullscreen
-  ></iframe>
+  <div id="player"></div>
 </div>
 <div id="overlay"></div>
+<script>
+var tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+
+var ytPlayer;
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('player', {
+    videoId: 'M_ZUNdqx9-o',
+    playerVars: {
+      autoplay: 1,
+      controls: 0,
+      showinfo: 0,
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3,
+      disablekb: 1,
+      fs: 0,
+      loop: 1,
+      playlist: 'M_ZUNdqx9-o',
+      cc_load_policy: 0,
+      mute: 0
+    },
+    events: {
+      onStateChange: onStateChange,
+      onError: onError
+    }
+  });
+}
+
+function onStateChange(e) {
+  if (e.data === YT.PlayerState.ENDED) {
+    ytPlayer.seekTo(0);
+    ytPlayer.playVideo();
+  }
+  if (e.data === YT.PlayerState.PAUSED) {
+    ytPlayer.playVideo();
+  }
+}
+
+function onError() {
+  setTimeout(function() {
+    ytPlayer.loadVideoById('M_ZUNdqx9-o');
+  }, 5000);
+}
+
+setInterval(function() {
+  if (ytPlayer && ytPlayer.getPlayerState) {
+    var state = ytPlayer.getPlayerState();
+    if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+      ytPlayer.playVideo();
+    }
+  }
+}, 30000);
+</script>
 </body>
 </html>
